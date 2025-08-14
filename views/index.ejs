@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Persona Chatbot</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Persona Chatbot</h1>
+        <div class="persona-selection">
+            <label>
+                <input type="radio" name="persona" value="hitesh" checked>
+                <img src="/images/hitesh.png" alt="Hitesh">
+                <span>Hitesh Choudhary</span>
+            </label>
+            <label>
+                <input type="radio" name="persona" value="piyush">
+                <img src="/images/piyush.jpg" alt="Piyush">
+                <span>Piyush Garg</span>
+            </label>
+        </div>
+
+        <div class="chat-box">
+            <div id="chat-log"></div>
+            <div class="input-area">
+                <input type="text" id="message" placeholder="Type your message...">
+                <button id="sendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sendBtn = document.getElementById("sendBtn");
+        const chatLog = document.getElementById("chat-log");
+
+        sendBtn.addEventListener("click", async () => {
+            const message = document.getElementById("message").value;
+            const persona = document.querySelector('input[name="persona"]:checked').value;
+
+            if (!message) return;
+
+            chatLog.innerHTML += `<div class="user-msg"><b>You:</b> ${message}</div>`;
+            chatLog.scrollTop = chatLog.scrollHeight;
+
+            const res = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ persona, message })
+            });
+
+            const data = await res.json();
+            chatLog.innerHTML += `<div class="bot-msg"><b>${persona}:</b> ${data.reply}</div>`;
+            document.getElementById("message").value = "";
+            chatLog.scrollTop = chatLog.scrollHeight;
+        });
+    </script>
+</body>
+</html>
